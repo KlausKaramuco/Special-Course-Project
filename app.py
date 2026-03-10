@@ -78,11 +78,26 @@ with st.sidebar:
     # --- LLM Provider Selection ---
     st.subheader("⚙️ LLM Configuration")
     provider = st.selectbox("Provider", ["Anthropic (Claude)", "OpenAI (GPT)"], index=0)
-    api_key = st.text_input(
-        "API Key",
-        type="password",
-        help="Enter your Anthropic or OpenAI API key. It stays in your browser session.",
-    )
+
+    # Auto-load API key from secrets.toml, fall back to manual input
+    saved_key = ""
+    try:
+        if "Anthropic" in provider and "ANTHROPIC_API_KEY" in st.secrets:
+            saved_key = st.secrets["ANTHROPIC_API_KEY"]
+        elif "OpenAI" in provider and "OPENAI_API_KEY" in st.secrets:
+            saved_key = st.secrets["OPENAI_API_KEY"]
+    except Exception:
+        pass
+
+    if saved_key:
+        api_key = saved_key
+        st.success("✅ API key loaded from secrets")
+    else:
+        api_key = st.text_input(
+            "API Key",
+            type="password",
+            help="Enter your API key here, or save it in .streamlit/secrets.toml to auto-load.",
+        )
 
     # Model selection
     if "Anthropic" in provider:
